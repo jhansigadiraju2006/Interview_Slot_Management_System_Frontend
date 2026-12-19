@@ -1,5 +1,5 @@
 {
-  "buildCommand": "echo \"window.APP_CONFIG = { API_BASE_URL: \\\"$BACKEND_URL\\\" };\" > interview-slot-frontend/src/main/resources/static/config.js",
-  "outputDirectory": "interview-slot-frontend/src/main/resources/static",
+  "buildCommand": "echo \"window.APP_CONFIG = { API_BASE_URL: \\\"$BACKEND_URL\\\" };\" > src/main/resources/static/config.js",
+  "outputDirectory": "src/main/resources/static",
   "framework": null
 }
