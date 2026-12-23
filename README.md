@@ -18,12 +18,7 @@ reflects it: booking buttons are disabled while a candidate holds an active book
 server is shown as an error message and the lists are reloaded.
 
 ## Tech Stack
-Spring Boot 3.3 (Java 21) as the static host (local run) · HTML5 · CSS3 · vanilla JavaScript (ES modules, `fetch`) ·
-JWT from the backend · Maven · Docker · Vercel (production hosting)
-
-Spring Boot serves the files in `src/main/resources/static` and exposes `/config.js`, which injects the backend
-URL from the `BACKEND_URL` environment variable (no URL is hard-coded in the code). On Vercel, the same
-`config.js` is generated at build time from `BACKEND_URL` (see `vercel.json`).
+React 18 · React Router · Vite · CSS3 · `fetch` with JWT · Vercel
 
 ## User Roles and Permissions (frontend views)
 | View | CANDIDATE | RECRUITER |
@@ -81,74 +76,30 @@ This project owns no database. Its data comes from the backend's MongoDB collect
 (see the backend README for the schema).
 
 ## Environment Variables
-| Name | Required | Default | Purpose |
-|---|:-:|---|---|
-| `BACKEND_URL` | yes (production) | `http://localhost:8080` | Public URL of the backend, no trailing slash |
-| `PORT` | no | `3000` | Port of the local Spring Boot server |
-
-A sample is in `interview-slot-frontend/.env.example`.
+| Name | Default | Purpose |
+|---|---|---|
+| `VITE_API_BASE_URL` (or `BACKEND_URL`) | `http://localhost:8080` | Backend URL, no trailing slash. Read at build time. |
 
 ## Run Locally
+Requires Node.js 18 or newer. Start the backend first, or point to the deployed one.
 ```bash
-# 1. Use the deployed backend, or start your own backend first -> http://localhost:8080
-
-# 2. Start the frontend (JDK 21 + Maven 3.9+)
-cd interview-slot-frontend
-export BACKEND_URL=https://interview-slot-management-system-api-1.onrender.com   # PowerShell: $env:BACKEND_URL="https://interview-slot-management-system-api-1.onrender.com"
-mvn spring-boot:run
-# open http://localhost:3000
+npm install
+cp .env.example .env
+npm run dev        # http://localhost:3000
+npm run build      # production build in dist/
 ```
-To use a local backend instead, set `BACKEND_URL=http://localhost:8080`. The backend's CORS defaults to `*`, so no extra setup is needed locally.
-
-### Run with Docker
-```bash
-cd interview-slot-frontend
-docker build -t islot-frontend .
-docker run -p 3000:3000 -e BACKEND_URL=https://interview-slot-management-system-api-1.onrender.com islot-frontend
-```
-
-### Quick walkthrough
-1. Register a **Recruiter**, then create a slot with a future date.
-2. Log out, register a **Candidate**, book the slot, then try to book another: it is blocked/rejected.
-3. Cancel the booking to free the slot, and see it appear in the recruiter's bookings tab as `cancelled`.
-
-### Demo accounts (for testing)
-| Role | Email | Password |
-|---|---|---|
-| Recruiter | `recruiter@test.com` | `Recruiter@123` |
-| Candidate | `candidate@test.com` | `Candidate@123` |
 
 ## Deployment (Vercel)
-1. Deploy the backend first (Render, Docker) and set its `CORS_ALLOWED_ORIGINS` to the frontend URL:
-   `https://interviewslotmanagementsystemfronte.vercel.app`
-2. Import this repository in Vercel (**Framework Preset: Other**).
-3. Add the environment variable `BACKEND_URL` = `https://interview-slot-management-system-api-1.onrender.com`
-   (no trailing slash).
-4. Deploy. `vercel.json` generates `config.js` from `BACKEND_URL` at build time and serves
-   `src/main/resources/static`.
-5. Open the frontend URL and test register → login → book.
-
-After changing `BACKEND_URL` in Vercel, redeploy so the new value is built into `config.js`.
+1. Framework preset: **Vite**. Root Directory: the repository root.
+2. Set `VITE_API_BASE_URL` = `https://interview-slot-management-system-api-1.onrender.com`.
+3. Redeploy. `vercel.json` also rewrites all routes to `index.html`.
 
 ## Folder Structure
 ```
-.
-├── README.md
-├── vercel.json                        Vercel build + output settings
-└── interview-slot-frontend
-    ├── pom.xml
-    ├── Dockerfile
-    ├── .env.example
-    └── src/main
-        ├── java/com/time/interviewslotfrontend
-        │   ├── InterviewSlotFrontendApplication.java
-        │   └── ConfigController.java      serves /config.js from BACKEND_URL (local run)
-        └── resources
-            ├── application.properties
-            └── static
-                ├── index.html
-                ├── css/styles.css
-                └── js
-                    ├── api.js              fetch wrapper, JWT header, session storage
-                    └── app.js              router, role-based views, event handling
+index.html, package.json, vite.config.js, vercel.json
+src/
+  main.jsx, App.jsx        entry point, routes and role guards
+  api.js, utils.js         backend calls, date helpers
+  components.jsx           shared UI
+  pages/                   AuthPage, CandidateDashboard, RecruiterDashboard
 ```

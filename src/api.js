@@ -1,5 +1,5 @@
 // Thin wrapper around fetch for the Spring Boot backend. Adds the JWT to every protected call.
-const BASE = ((window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || '').replace(/\/+$/, '');
+const BASE = __API_URL__.replace(/\/+$/, '');
 const KEY = 'islot.session';
 
 export const session = {
@@ -22,7 +22,7 @@ async function request(method, path, body) {
   try {
     res = await fetch(BASE + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
-    throw new ApiError(0, 'Cannot reach the server. Check that the backend is running and BACKEND_URL / CORS are set correctly.');
+    throw new ApiError(0, 'Cannot reach the server. Check that the backend is running and VITE_API_BASE_URL / CORS are set correctly.');
   }
 
   const text = await res.text();
